@@ -1,0 +1,45 @@
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pill {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-white-25);
+  background-color: rgba(34, 9, 13, 0.2);
+  color: var(--color-white-90);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  transition:
+    background-color var(--duration-fast) var(--ease-editorial),
+    color var(--duration-fast) var(--ease-editorial),
+    border-color var(--duration-fast) var(--ease-editorial),
+    transform var(--duration-fast) var(--ease-editorial);
+}
+
+.pill:hover {
+  border-color: var(--color-white-75);
+  background-color: var(--color-white-14);
+}
+
+.pill:active {
+  transform: scale(0.95);
+}
+
+.selected {
+  background-color: var(--color-white);
+  color: var(--color-burgundy-deep);
+  border-color: var(--color-white);
+}
+
+.selected:hover {
+  background-color: var(--color-white);
+  color: var(--color-burgundy-deep);
+  border-color: var(--color-white);
+}

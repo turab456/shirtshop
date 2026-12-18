@@ -1,0 +1,42 @@
+:root {
+  /* Typography */
+  --font-brand: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Barlow Condensed', Impact, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Default Campaign Palette */
+  --color-primary: #ffffff;
+  --color-burgundy-deep: #54171d;
+  --color-wine: #762c3d;
+  --color-rose-muted: #b66c89;
+  --color-white: #ffffff;
+  --color-white-90: rgba(255, 255, 255, 0.9);
+  --color-white-75: rgba(255, 255, 255, 0.75);
+  --color-white-50: rgba(255, 255, 255, 0.5);
+  --color-white-25: rgba(255, 255, 255, 0.25);
+  --color-white-14: rgba(255, 255, 255, 0.14);
+  --color-white-08: rgba(255, 255, 255, 0.08);
+  --color-ink-dark: #23090c;
+  --color-surface-glass: rgba(34, 9, 13, 0.72);
+
+  /* Layout & Spacing */
+  --header-height-desktop: 84px;
+  --header-height-mobile: 68px;
+  --container-pad-desktop: clamp(28px, 4vw, 60px);
+  --container-pad-mobile: 20px;
+
+  /* Z-index Scale */
+  --z-bg: 0;
+  --z-typography: 1;
+  --z-product: 2;
+  --z-ui: 10;
+  --z-header: 20;
+  --z-overlay: 40;
+  --z-drawer: 50;
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 200ms;
+  --duration-base: 320ms;
+  --duration-slow: 600ms;
+}

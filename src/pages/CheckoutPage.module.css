@@ -1,0 +1,361 @@
+.page {
+  min-height: 100vh;
+  min-height: 100svh;
+  background-color: #ffffff;
+  color: #141414;
+}
+
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 58px;
+  padding: 0 var(--container-pad-desktop);
+  background-color: #ffffff;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.backBtn {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #141414;
+}
+
+.brand {
+  justify-self: center;
+  font-family: var(--font-brand);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.secureTag {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #555555;
+}
+
+.layout {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 32px;
+  padding: 28px var(--container-pad-desktop) 64px;
+}
+
+.formColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.card,
+.summaryCard {
+  background-color: #ffffff;
+  border: 1px solid #e8e8e6;
+  border-radius: 10px;
+  padding: 22px;
+}
+
+.summaryCard {
+  background-color: #f9f9f8;
+}
+
+.sectionTitle {
+  font-family: var(--font-brand);
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.fieldFull {
+  grid-column: 1 / -1;
+}
+
+.label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #444444;
+  margin-bottom: 6px;
+}
+
+.input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid #d8d6d4;
+  background-color: #ffffff;
+  font-size: 0.875rem;
+  color: #141414;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #141414;
+}
+
+.error {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: #b4232d;
+}
+
+.paymentList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.paymentOption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid #e0dedc;
+  cursor: pointer;
+}
+
+.paymentOption input {
+  accent-color: #141414;
+}
+
+.paymentActive {
+  border-color: #141414;
+  background-color: #f6f6f5;
+}
+
+.payTitle {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.paySub {
+  display: block;
+  font-size: 0.75rem;
+  color: #777777;
+}
+
+.itemList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e6e4e2;
+}
+
+.summaryItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.thumbWrap {
+  width: 52px;
+  height: 64px;
+  flex-shrink: 0;
+  background-color: #ffffff;
+  border: 1px solid #eeeeee;
+  border-radius: 6px;
+  padding: 4px;
+}
+
+.thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.itemText {
+  flex: 1;
+  min-width: 0;
+}
+
+.itemName {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.itemMeta {
+  font-size: 0.75rem;
+  color: #777777;
+}
+
+.itemTotal {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.couponBox {
+  padding: 14px 0;
+  border-bottom: 1px solid #e6e4e2;
+}
+
+.couponRow {
+  display: flex;
+  gap: 8px;
+}
+
+.couponInputWrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid #d8d6d4;
+  background-color: #ffffff;
+}
+
+.couponIcon {
+  color: #777777;
+  flex-shrink: 0;
+}
+
+.couponInput {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 0.8125rem;
+  outline: none;
+}
+
+.applyBtn {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 6px;
+  background-color: #141414;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.couponMsg {
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: #2d6a4f;
+}
+
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 0;
+}
+
+.totalRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: #555555;
+}
+
+.discountRow {
+  color: #2d6a4f;
+  font-weight: 600;
+}
+
+.grandRow {
+  padding-top: 10px;
+  border-top: 1px solid #e6e4e2;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #141414;
+}
+
+.placeOrderBtn {
+  width: 100%;
+  height: 48px;
+  border-radius: 6px;
+  background-color: #141414;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.placeOrderBtn:hover {
+  background-color: #2c2a29;
+}
+
+.emptyBox {
+  max-width: 420px;
+  margin: 80px auto;
+  text-align: center;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.emptyTitle {
+  font-family: var(--font-brand);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.emptyText {
+  font-size: 0.875rem;
+  color: #666666;
+}
+
+.continueBtn {
+  margin-top: 8px;
+  height: 42px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background-color: #141414;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 16px 14px 48px;
+  }
+
+  .topBar {
+    padding: 0 14px;
+  }
+}
+
+@media (max-width: 560px) {
+  .fieldGrid {
+    grid-template-columns: 1fr;
+  }
+}

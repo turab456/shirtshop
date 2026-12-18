@@ -1,0 +1,53 @@
+.page {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  color: #141414;
+}
+
+.container {
+  flex: 1;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 40px var(--container-pad-desktop) 64px;
+}
+
+.title {
+  font-family: var(--font-brand);
+  font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+  font-weight: 700;
+  margin-bottom: 28px;
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.section {
+  padding-bottom: 20px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.heading {
+  font-family: var(--font-brand);
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.body {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: #555555;
+}
+
+@media (max-width: 767px) {
+  .container {
+    padding: 28px 16px 48px;
+  }
+}

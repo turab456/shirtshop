@@ -1,0 +1,21 @@
+.indicator {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-white-75);
+  user-select: none;
+  pointer-events: none;
+}
+
+.label {
+  font-family: var(--font-sans);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.icon {
+  animation: scrollPulse 2.2s var(--ease-editorial) infinite;
+}
