@@ -27,6 +27,8 @@ export function Footer() {
 
           <div className={styles.linkCol}>
             <h3 className={styles.colTitle}>Customer Care</h3>
+            <Link to="/account">My Account</Link>
+            <Link to="/account?tab=orders">My Orders</Link>
             <Link to="/shipping-returns">Shipping & Returns</Link>
             <Link to="/about">About Us</Link>
             <Link to="/privacy-policy">Privacy Policy</Link>

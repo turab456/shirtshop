@@ -12,6 +12,9 @@ import { HeroTypography } from './HeroTypography';
 import styles from './HeroSection.module.css';
 
 export function HeroSection({ products = PRODUCTS }) {
+  const heroProducts = products.filter((item) => item.isFeaturedHero !== false);
+  const slides = heroProducts.length > 0 ? heroProducts : products;
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -23,8 +26,9 @@ export function HeroSection({ products = PRODUCTS }) {
   const infoRef = useRef(null);
   const hasMountedRef = useRef(false);
 
-  const product = products[activeIndex] || products[0];
-  const totalSlides = products.length;
+  const totalSlides = slides.length;
+  const safeIndex = activeIndex % Math.max(1, totalSlides);
+  const product = slides[safeIndex] || slides[0];
 
   const goToSlide = useCallback(
     (nextIndex) => {
@@ -94,7 +98,7 @@ export function HeroSection({ products = PRODUCTS }) {
         className={styles.hero}
         aria-label={`${product.name} Campaign`}
       >
-        <HeroBackground products={products} activeIndex={activeIndex} />
+        <HeroBackground products={slides} activeIndex={safeIndex} />
 
         <Header
           ref={headerRef}
@@ -135,8 +139,8 @@ export function HeroSection({ products = PRODUCTS }) {
               </button>
 
               <div className={styles.dots} role="tablist" aria-label="Featured products">
-                {products.map((item, index) => {
-                  const isActive = index === activeIndex;
+                {slides.map((item, index) => {
+                  const isActive = index === safeIndex;
                   return (
                     <button
                       key={item.id}

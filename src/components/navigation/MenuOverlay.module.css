@@ -5,14 +5,9 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 0 var(--container-pad-desktop) 40px;
-  background: linear-gradient(
-    180deg,
-    rgba(42, 10, 15, 0.96) 0%,
-    rgba(68, 22, 33, 0.96) 100%
-  );
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  padding: 0 var(--container-pad-desktop) 24px;
+  background-color: #ffffff;
+  color: #141414;
 }
 
 .topBar {
@@ -20,28 +15,48 @@
   align-items: center;
   justify-content: space-between;
   height: var(--header-height-desktop);
+  border-bottom: 1px solid #eeeeee;
+  flex-shrink: 0;
+}
+
+.topBar button {
+  color: #141414;
+}
+
+.topBar button:hover {
+  background-color: #f4f4f3;
 }
 
 .brandLabel {
   font-family: var(--font-brand);
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-white-75);
+  color: #141414;
+}
+
+.scrollArea {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  align-items: start;
+  gap: 36px;
+  padding: 28px 0 24px;
 }
 
 .nav {
   display: flex;
-  align-items: center;
-  flex: 1;
+  align-items: flex-start;
 }
 
 .linkList {
+  width: 100%;
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: clamp(14px, 2.4vh, 26px);
+  gap: 16px;
 }
 
 .linkItem {
@@ -51,46 +66,129 @@
 .link {
   display: inline-flex;
   align-items: baseline;
-  gap: 20px;
+  gap: 18px;
   font-family: var(--font-brand);
-  font-size: clamp(2rem, 5vw, 3.75rem);
+  font-size: clamp(1.55rem, 3.6vw, 2.5rem);
   font-weight: 700;
   letter-spacing: -0.01em;
-  line-height: 1.08;
-  color: var(--color-white);
+  line-height: 1.15;
+  color: #141414;
   transition:
     transform var(--duration-base) var(--ease-editorial),
     color var(--duration-fast) var(--ease-editorial);
 }
 
 .link:hover {
-  transform: translateX(10px);
-  color: var(--color-white-75);
+  transform: translateX(8px);
+  color: #555555;
 }
 
 .index {
   font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #888888;
+}
+
+.featuredSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.featuredEyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
   letter-spacing: 0.14em;
-  color: var(--color-white-50);
+  text-transform: uppercase;
+  color: #777777;
+}
+
+.featuredGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.featuredCard {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.featuredImgWrap {
+  aspect-ratio: 3 / 4;
+  background-color: #f4f4f3;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.featuredImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 320ms var(--ease-editorial);
+}
+
+.featuredCard:hover .featuredImg {
+  transform: scale(1.04);
+}
+
+.featuredName {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #141414;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.featuredPrice {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #b4532a;
 }
 
 .footer {
-  border-top: 1px solid var(--color-white-14);
-  padding-top: 20px;
+  border-top: 1px solid #eeeeee;
+  padding-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
 }
 
-.tagline {
+.footerLink {
   font-size: 0.75rem;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-white-50);
+  color: #555555;
+}
+
+.footerLink:hover {
+  color: #141414;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .scrollArea {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 20px 0;
+  }
 }
 
 @media (max-width: 767px) {
   .overlay {
-    padding: 0 var(--container-pad-mobile) 28px;
+    padding: 0 16px 20px;
   }
 
   .topBar {
@@ -99,6 +197,10 @@
 
   .link {
     gap: 14px;
-    font-size: 2rem;
+    font-size: 1.4rem;
+  }
+
+  .linkList {
+    gap: 14px;
   }
 }

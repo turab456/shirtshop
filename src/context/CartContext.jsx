@@ -31,7 +31,10 @@ export function CartProvider({ children }) {
 
     setItems((prevItems) => {
       const existingIndex = prevItems.findIndex(
-        (item) => item.id === product.id && item.size === size
+        (item) =>
+          item.id === product.id &&
+          item.size === size &&
+          (item.colorwayId || null) === (product.colorwayId || null)
       );
 
       if (existingIndex !== -1) {
@@ -46,6 +49,7 @@ export function CartProvider({ children }) {
         ...prevItems,
         {
           id: product.id,
+          colorwayId: product.colorwayId || null,
           name: product.name,
           price: product.price,
           currency: product.currency,

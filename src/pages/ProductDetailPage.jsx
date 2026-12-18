@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   BadgeCheck,
   Banknote,
   Check,
   ChevronLeft,
   ChevronRight,
+  Download,
+  ExternalLink,
   Heart,
+  Link2,
+  Mail,
+  MessageCircle,
+  MessageSquare,
   Minus,
+  MoreHorizontal,
   Plus,
   RotateCcw,
   Ruler,
@@ -15,8 +22,9 @@ import {
   ShoppingCart,
   Star,
   Truck,
+  X,
 } from 'lucide-react';
-import { formatPrice } from '../data/products';
+import { formatPrice, getDiscountPercent } from '../data/products';
 import { useCart } from '../hooks/useCart';
 import { useProducts } from '../hooks/useProducts';
 import { useWishlist } from '../hooks/useWishlist';
@@ -30,20 +38,54 @@ export function ProductDetailPage() {
 
 function ProductDetailContent({ id }) {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const products = useProducts();
   const product = products.find((item) => item.id === id) || products[0];
-  const frames = product.rotationFrames?.length
-    ? product.rotationFrames
-    : [product.image];
+
+  const colorways =
+    Array.isArray(product.colorways) && product.colorways.length > 0
+      ? product.colorways
+      : [
+          {
+            id: 'default',
+            color: product.color || product.category,
+            colorHex: product.colorHex || '#141414',
+            image: product.image,
+            rotationFrames: product.rotationFrames,
+            variants: product.variants || [],
+          },
+        ];
+
+  const requestedColor = (searchParams.get('color') || '').toLowerCase();
+  const requestedSize = (searchParams.get('size') || '').toUpperCase();
+
+  const initialCwIdx = Math.max(
+    0,
+    colorways.findIndex(
+      (cw) => (cw.color || '').toLowerCase() === requestedColor
+    )
+  );
+
+  const [selectedColorwayIdx, setSelectedColorwayIdx] = useState(initialCwIdx);
+  const activeColorway = colorways[selectedColorwayIdx] || colorways[0];
+
+  const frames = activeColorway.rotationFrames?.length
+    ? activeColorway.rotationFrames
+    : [activeColorway.image || product.image];
 
   const [activeFrame, setActiveFrame] = useState(0);
   const [selectedSize, setSelectedSize] = useState(
-    product.defaultSize || product.sizes?.[0] || 'M'
+    product.sizes?.includes(requestedSize)
+      ? requestedSize
+      : product.defaultSize || product.sizes?.[0] || 'M'
   );
   const [quantity, setQuantity] = useState(1);
   const [showDescription, setShowDescription] = useState(true);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const [showMoreShare, setShowMoreShare] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
+  const [justShared, setJustShared] = useState(false);
 
   const { addToCart, totalItems, openCart } = useCart();
   const { isWishlisted: checkWishlisted, toggleWishlist } = useWishlist();
@@ -59,23 +101,151 @@ function ProductDetailContent({ id }) {
     return () => clearTimeout(timer);
   }, [justAdded]);
 
+  useEffect(() => {
+    if (!justShared) return undefined;
+    const timer = setTimeout(() => setJustShared(false), 2000);
+    return () => clearTimeout(timer);
+  }, [justShared]);
+
+  const activeVariants = activeColorway.variants?.length
+    ? activeColorway.variants
+    : product.variants || [];
+  const selectedVariant = activeVariants.find((v) => v.size === selectedSize);
+  const maxStock = selectedVariant ? selectedVariant.stockQty : 10;
+  const isOutOfStock = selectedVariant ? selectedVariant.stockQty <= 0 : false;
+
   const handleAddToCart = () => {
-    for (let i = 0; i < quantity; i += 1) {
-      addToCart(product, selectedSize);
+    if (isOutOfStock) return;
+    const itemToAdd = {
+      ...product,
+      colorwayId: activeColorway.id !== 'default' ? activeColorway.id : undefined,
+      image: activeColorway.image || product.image,
+      name: activeColorway.color
+        ? `${product.name} (${activeColorway.color})`
+        : product.name,
+    };
+    const count = Math.min(quantity, Math.max(1, maxStock));
+    for (let i = 0; i < count; i += 1) {
+      addToCart(itemToAdd, selectedSize);
     }
     setJustAdded(true);
   };
 
-  const handleShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: product.name,
-          url: window.location.href,
-        });
-      } catch {
-        // User cancelled share sheet
+  const buildShareUrl = () => {
+    const url = new URL(
+      `${window.location.origin}/api/products/${encodeURIComponent(product.id)}/share-page`
+    );
+    if (activeColorway?.color) {
+      url.searchParams.set('color', activeColorway.color.toLowerCase());
+    }
+    if (selectedSize) {
+      url.searchParams.set('size', selectedSize);
+    }
+    return url.toString();
+  };
+
+  const handleCopyShareLink = async () => {
+    const shareUrl = buildShareUrl();
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        const input = document.createElement('textarea');
+        input.value = shareUrl;
+        input.setAttribute('readonly', '');
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
       }
+      setJustShared(true);
+    } catch {
+      // Ignore copy failure
+    }
+  };
+
+  const buildShareCardImageUrl = () => {
+    const url = new URL(
+      `${window.location.origin}/api/products/${encodeURIComponent(product.id)}/share-card.png`
+    );
+    if (activeColorway?.color) {
+      url.searchParams.set('color', activeColorway.color.toLowerCase());
+    }
+    return url.toString();
+  };
+
+  const buildShareMessage = () => {
+    const discountPct = getDiscountPercent(product.mrp, product.price);
+    const priceText = formatPrice(product.price, product.currency);
+    const discountText =
+      discountPct > 0
+        ? ` (MRP ${formatPrice(product.mrp, product.currency)} · ${discountPct}% OFF)`
+        : '';
+    const colorText = activeColorway?.color ? ` (${activeColorway.color})` : '';
+    return `THE SHIRT SHOP — ${product.name}${colorText}\n${priceText}${discountText}`;
+  };
+
+  const handleNativeShare = async () => {
+    if (!navigator.share) {
+      setIsShareOpen(true);
+      return;
+    }
+
+    const shareUrl = buildShareUrl();
+    const shareTitle = `${product.name} — THE SHIRT SHOP`;
+    const shareText = buildShareMessage();
+
+    try {
+      const cardImgUrl = buildShareCardImageUrl();
+      if (cardImgUrl && navigator.canShare) {
+        try {
+          const response = await fetch(cardImgUrl);
+          if (response.ok) {
+            const blob = await response.blob();
+            const file = new File([blob], `${product.id}-share-card.png`, {
+              type: 'image/png',
+            });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                files: [file],
+                title: shareTitle,
+                text: `${shareText}\n${shareUrl}`,
+                url: shareUrl,
+              });
+              setIsShareOpen(false);
+              return;
+            }
+          }
+        } catch {
+          // Fall through to link-only native share
+        }
+      }
+
+      await navigator.share({
+        title: shareTitle,
+        text: shareText,
+        url: shareUrl,
+      });
+      setIsShareOpen(false);
+    } catch (error) {
+      if (error?.name !== 'AbortError') {
+        setIsShareOpen(true);
+      }
+    }
+  };
+
+  const handleShareClick = () => {
+    setShowMoreShare(false);
+    setIsShareOpen(true);
+  };
+
+  const handleMoreShare = () => {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      void handleNativeShare();
+    } else {
+      setShowMoreShare((prev) => !prev);
     }
   };
 
@@ -113,7 +283,7 @@ function ProductDetailContent({ id }) {
             <button
               type="button"
               className={styles.topIconBtn}
-              onClick={handleShare}
+              onClick={handleShareClick}
               aria-label="Share product"
             >
               <Share2 size={19} strokeWidth={1.7} aria-hidden="true" />
@@ -183,7 +353,17 @@ function ProductDetailContent({ id }) {
               <span className={styles.price}>
                 {formatPrice(product.price, product.currency)}
               </span>
-              <span className={styles.taxNote}>Price inclusive of all taxes</span>
+              {getDiscountPercent(product.mrp, product.price) > 0 && (
+                <>
+                  <s className={styles.mrp}>
+                    {formatPrice(product.mrp, product.currency)}
+                  </s>
+                  <span className={styles.offBadge}>
+                    {getDiscountPercent(product.mrp, product.price)}% OFF
+                  </span>
+                </>
+              )}
+              <span className={styles.taxNote}>Inclusive of all taxes</span>
             </div>
 
             <div className={styles.titleRow}>
@@ -196,23 +376,38 @@ function ProductDetailContent({ id }) {
               </div>
             </div>
 
-            {/* Color / Edition Switcher */}
+            {/* Color / Colorway Photo Switcher */}
             <div className={styles.sectionBlock}>
               <span className={styles.blockLabel}>
-                Color: <strong>{product.color || product.category}</strong>
+                Color: <strong>{activeColorway.color || product.category}</strong>
               </span>
               <div className={styles.variantRow}>
-                {products.map((item) => (
-                  <Link
-                    key={item.id}
-                    to={`/product/${item.id}`}
+                {colorways.map((cw, idx) => (
+                  <button
+                    key={cw.id || cw.color}
+                    type="button"
+                    onClick={() => {
+                      setSelectedColorwayIdx(idx);
+                      setActiveFrame(0);
+                      setSearchParams(
+                        {
+                          ...(cw.color ? { color: cw.color.toLowerCase() } : {}),
+                          size: selectedSize,
+                        },
+                        { replace: true }
+                      );
+                    }}
                     className={`${styles.variantCard} ${
-                      item.id === product.id ? styles.variantCardActive : ''
+                      idx === selectedColorwayIdx ? styles.variantCardActive : ''
                     }`}
-                    aria-label={item.name}
+                    aria-label={cw.color || product.name}
                   >
-                    <img src={item.image} alt={item.name} className={styles.variantImg} />
-                  </Link>
+                    <img
+                      src={cw.image}
+                      alt={cw.color || product.name}
+                      className={styles.variantImg}
+                    />
+                  </button>
                 ))}
               </div>
             </div>
@@ -234,21 +429,30 @@ function ProductDetailContent({ id }) {
               <div className={styles.sizePills} role="radiogroup" aria-label="Select size">
                 {product.sizes.map((size) => {
                   const isSelected = size === selectedSize;
+                  const variant = activeVariants.find((v) => v.size === size);
+                  const outOfStock = variant ? variant.stockQty <= 0 : false;
+                  const lowStock = variant ? variant.stockQty > 0 && variant.stockQty <= 3 : size === 'L';
                   return (
                     <button
                       key={size}
                       type="button"
                       role="radio"
                       aria-checked={isSelected}
+                      disabled={outOfStock}
                       className={`${styles.sizePill} ${
                         isSelected ? styles.sizePillActive : ''
                       }`}
-                      onClick={() => setSelectedSize(size)}
+                      onClick={() => {
+                        setSelectedSize(size);
+                        setQuantity(1);
+                      }}
                     >
                       <span>{size}</span>
-                      {size === 'L' && (
+                      {outOfStock ? (
+                        <span className={styles.lowStock}>Out of stock</span>
+                      ) : lowStock ? (
                         <span className={styles.lowStock}>Almost sold out!</span>
-                      )}
+                      ) : null}
                     </button>
                   );
                 })}
@@ -271,12 +475,19 @@ function ProductDetailContent({ id }) {
                 <button
                   type="button"
                   className={styles.qtyBtn}
-                  onClick={() => setQuantity((q) => Math.min(10, q + 1))}
+                  onClick={() =>
+                    setQuantity((q) => Math.min(Math.min(10, maxStock || 10), q + 1))
+                  }
                   aria-label="Increase quantity"
                 >
                   <Plus size={14} strokeWidth={2} aria-hidden="true" />
                 </button>
               </div>
+              {selectedVariant && selectedVariant.stockQty > 0 && (
+                <span className={styles.taxNote}>
+                  {selectedVariant.stockQty} left in stock
+                </span>
+              )}
             </div>
 
             {/* Desktop Add to Cart CTA */}
@@ -300,8 +511,11 @@ function ProductDetailContent({ id }) {
                 type="button"
                 className={styles.addToCartBtn}
                 onClick={handleAddToCart}
+                disabled={isOutOfStock}
               >
-                {justAdded ? (
+                {isOutOfStock ? (
+                  <span>Out of Stock</span>
+                ) : justAdded ? (
                   <>
                     <Check size={16} strokeWidth={2.2} aria-hidden="true" />
                     <span>Added To Cart</span>
@@ -466,8 +680,11 @@ function ProductDetailContent({ id }) {
             type="button"
             className={styles.addToCartBtn}
             onClick={handleAddToCart}
+            disabled={isOutOfStock}
           >
-            {justAdded ? (
+            {isOutOfStock ? (
+              <span>Out of Stock</span>
+            ) : justAdded ? (
               <>
                 <Check size={16} strokeWidth={2.2} aria-hidden="true" />
                 <span>Added To Cart</span>
@@ -484,6 +701,189 @@ function ProductDetailContent({ id }) {
         onClose={() => setIsSizeGuideOpen(false)}
         productName={product.name}
       />
+
+      {isShareOpen && (
+        <div
+          className={styles.shareBackdrop}
+          onClick={() => setIsShareOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Share product"
+        >
+          <div className={styles.shareSheetWrap} onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className={styles.shareFloatingClose}
+              onClick={() => setIsShareOpen(false)}
+              aria-label="Close share sheet"
+            >
+              <X size={20} strokeWidth={2} />
+            </button>
+
+            <div className={styles.shareSheet}>
+              <h2 className={styles.shareSheetTitle}>Share this product with friends</h2>
+
+              <div className={styles.shareCardBox}>
+                <div className={styles.shareCardTop}>
+                  <div className={styles.shareCardInfo}>
+                    {getDiscountPercent(product.mrp, product.price) > 0 ? (
+                      <span className={styles.shareDealBadge}>
+                        {getDiscountPercent(product.mrp, product.price)}% OFF · Limited time deal
+                      </span>
+                    ) : (
+                      <span className={styles.shareBrandBadge}>THE SHIRT SHOP</span>
+                    )}
+
+                    <div className={styles.shareCardPriceRow}>
+                      <span className={styles.shareCardPrice}>
+                        {formatPrice(product.price, product.currency)}
+                      </span>
+                      {product.mrp > product.price && (
+                        <span className={styles.shareCardMrp}>
+                          {formatPrice(product.mrp, product.currency)}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className={styles.shareCardRatingRow}>
+                      <span className={styles.shareCardRatingVal}>
+                        {Number(product.rating || 4.8).toFixed(1)}
+                      </span>
+                      <span className={styles.shareCardStars} aria-hidden="true">
+                        {[0, 1, 2, 3, 4].map((idx) => (
+                          <Star
+                            key={idx}
+                            size={14}
+                            fill={
+                              idx < Math.round(product.rating || 4.8)
+                                ? '#F59E0B'
+                                : '#E2E2E2'
+                            }
+                            stroke="none"
+                          />
+                        ))}
+                      </span>
+                      {product.reviews > 0 && (
+                        <span className={styles.shareCardReviews}>({product.reviews})</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className={styles.shareCardThumbWrap}>
+                    <img
+                      src={activeColorway.image || product.image}
+                      alt={product.name}
+                      className={styles.shareCardThumb}
+                    />
+                  </div>
+                </div>
+
+                <div className={styles.shareCardFooter}>
+                  <p className={styles.shareCardCaption}>
+                    THE SHIRT SHOP · {product.name}
+                    {activeColorway?.color ? ` (${activeColorway.color})` : ''} —{' '}
+                    {formatPrice(product.price, product.currency)}
+                  </p>
+                </div>
+              </div>
+
+              <div className={styles.shareIconRow}>
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(
+                    `${buildShareMessage()}\n${buildShareUrl()}`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.shareAppItem}
+                >
+                  <span className={`${styles.shareAppTile} ${styles.tileWhatsApp}`}>
+                    <MessageCircle size={24} color="#FFFFFF" strokeWidth={2} />
+                  </span>
+                  <span className={styles.shareAppLabel}>WhatsApp</span>
+                </a>
+
+                <a
+                  href={`sms:?&body=${encodeURIComponent(
+                    `${buildShareMessage()}\n${buildShareUrl()}`
+                  )}`}
+                  className={styles.shareAppItem}
+                >
+                  <span className={`${styles.shareAppTile} ${styles.tileMessages}`}>
+                    <MessageSquare size={24} color="#FFFFFF" strokeWidth={2} />
+                  </span>
+                  <span className={styles.shareAppLabel}>Messages</span>
+                </a>
+
+                <button
+                  type="button"
+                  className={styles.shareAppItem}
+                  onClick={handleCopyShareLink}
+                >
+                  <span className={styles.shareAppTile}>
+                    {justShared ? (
+                      <Check size={22} color="#141414" strokeWidth={2.2} />
+                    ) : (
+                      <Link2 size={22} color="#141414" strokeWidth={2} />
+                    )}
+                  </span>
+                  <span className={styles.shareAppLabel}>
+                    {justShared ? 'Copied!' : 'Copy'}
+                  </span>
+                </button>
+
+                <a
+                  href={`mailto:?subject=${encodeURIComponent(
+                    `${product.name} — THE SHIRT SHOP`
+                  )}&body=${encodeURIComponent(
+                    `${buildShareMessage()}\n\n${buildShareUrl()}`
+                  )}`}
+                  className={styles.shareAppItem}
+                >
+                  <span className={styles.shareAppTile}>
+                    <Mail size={22} color="#141414" strokeWidth={1.9} />
+                  </span>
+                  <span className={styles.shareAppLabel}>Email</span>
+                </a>
+
+                <button
+                  type="button"
+                  className={styles.shareAppItem}
+                  onClick={handleMoreShare}
+                >
+                  <span className={styles.shareAppTile}>
+                    <MoreHorizontal size={22} color="#141414" strokeWidth={2} />
+                  </span>
+                  <span className={styles.shareAppLabel}>More</span>
+                </button>
+              </div>
+
+              {showMoreShare && (
+                <div className={styles.shareMoreRow}>
+                  <a
+                    href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+                      buildShareUrl()
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.shareOptBtn}
+                  >
+                    <ExternalLink size={16} />
+                    <span>Share on Facebook</span>
+                  </a>
+                  <a
+                    href={buildShareCardImageUrl()}
+                    download={`${product.id}-share-card.png`}
+                    className={styles.shareOptBtn}
+                  >
+                    <Download size={16} />
+                    <span>Download Product Card</span>
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

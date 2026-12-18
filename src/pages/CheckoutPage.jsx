@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Banknote, ChevronLeft, CreditCard, Lock, Smartphone, Tag } from 'lucide-react';
 import { formatPrice } from '../data/products';
+import { useAuth } from '../hooks/useAuth';
 import { useCart } from '../hooks/useCart';
 import { createOrderApi, validateCouponApi } from '../services/api';
 import styles from './CheckoutPage.module.css';
@@ -10,12 +11,14 @@ const ORDERS_STORAGE_KEY = 'tss_orders_v1';
 
 export function CheckoutPage() {
   const navigate = useNavigate();
+  const { user, token } = useAuth();
   const { items, subtotal, clearCart } = useCart();
 
+  const [savedAddresses, setSavedAddresses] = useState([]);
   const [form, setForm] = useState({
-    fullName: '',
-    phone: '',
-    email: '',
+    fullName: user?.fullName || '',
+    phone: user?.phone || '',
+    email: user?.email || '',
     address: '',
     city: '',
     state: '',
@@ -33,6 +36,36 @@ export function CheckoutPage() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
+
+  useEffect(() => {
+    if (!token) return undefined;
+    let cancelled = false;
+    fetch('/api/auth/addresses', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        if (!cancelled && Array.isArray(data.addresses)) {
+          setSavedAddresses(data.addresses);
+          const def = data.addresses.find((a) => a.is_default) || data.addresses[0];
+          if (def) {
+            setForm((prev) => ({
+              ...prev,
+              fullName: def.full_name || prev.fullName,
+              phone: def.phone || prev.phone,
+              address: def.address_line || prev.address,
+              city: def.city || prev.city,
+              state: def.state || prev.state,
+              pincode: def.pincode || prev.pincode,
+            }));
+          }
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
 
   const shippingFee = subtotal >= 999 || subtotal === 0 ? 0 : 99;
   const grandTotal = Math.max(0, subtotal - discountAmount + shippingFee);
@@ -155,7 +188,42 @@ export function CheckoutPage() {
       <form className={styles.layout} onSubmit={handlePlaceOrder} noValidate>
         <div className={styles.formColumn}>
           <section className={styles.card}>
-            <h1 className={styles.sectionTitle}>Delivery Address</h1>
+            <div className={styles.addrTitleRow}>
+              <h1 className={styles.sectionTitle}>Delivery Address</h1>
+              {!user && (
+                <Link to="/login?redirect=/checkout" className={styles.signInHint}>
+                  Already have an account? Sign in
+                </Link>
+              )}
+            </div>
+
+            {savedAddresses.length > 0 && (
+              <div className={styles.savedAddrRow}>
+                {savedAddresses.map((addr) => (
+                  <button
+                    key={addr.id}
+                    type="button"
+                    className={styles.savedAddrBtn}
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        fullName: addr.full_name,
+                        phone: addr.phone,
+                        address: addr.address_line,
+                        city: addr.city,
+                        state: addr.state,
+                        pincode: addr.pincode,
+                      }))
+                    }
+                  >
+                    <strong>{addr.label}</strong>
+                    <span>
+                      {addr.address_line}, {addr.city}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className={styles.fieldGrid}>
               <div className={styles.fieldFull}>

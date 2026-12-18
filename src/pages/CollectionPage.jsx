@@ -26,9 +26,12 @@ export function CollectionPage() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [category]);
 
-  const config = CATEGORY_MAP[category.toLowerCase()] || {
-    label: 'All Products',
-    filter: () => true,
+  const normalizedCat = category.toLowerCase();
+  const config = CATEGORY_MAP[normalizedCat] || {
+    label: category.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+    filter: (p) =>
+      p.categorySlug?.toLowerCase() === normalizedCat ||
+      p.category?.toLowerCase() === normalizedCat,
   };
 
   const matchedProducts = products.filter(config.filter);

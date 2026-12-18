@@ -13,7 +13,7 @@ import {
   Star,
   X,
 } from 'lucide-react';
-import { PRODUCTS, formatPrice } from '../../data/products';
+import { PRODUCTS, formatPrice, getDiscountPercent } from '../../data/products';
 import { useCart } from '../../hooks/useCart';
 import { useWishlist } from '../../hooks/useWishlist';
 import styles from './CollectionSection.module.css';
@@ -124,9 +124,21 @@ function ProductCard({ product }) {
         </div>
 
         <div className={styles.priceRow}>
-          <span className={styles.price}>
-            {formatPrice(product.price, product.currency)}
-          </span>
+          <div className={styles.priceGroup}>
+            <span className={styles.price}>
+              {formatPrice(product.price, product.currency)}
+            </span>
+            {getDiscountPercent(product.mrp, product.price) > 0 && (
+              <>
+                <s className={styles.mrp}>
+                  {formatPrice(product.mrp, product.currency)}
+                </s>
+                <span className={styles.offTag}>
+                  {getDiscountPercent(product.mrp, product.price)}% OFF
+                </span>
+              </>
+            )}
+          </div>
 
           <button
             type="button"

@@ -81,6 +81,46 @@
   margin-bottom: 16px;
 }
 
+.addrTitleRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.signInHint {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #141414;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.savedAddrRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.savedAddrBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #d8d6d4;
+  background-color: #f9f9f8;
+  font-size: 0.75rem;
+  text-align: left;
+}
+
+.savedAddrBtn:hover {
+  border-color: #141414;
+}
+
 .fieldGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

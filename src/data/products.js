@@ -13,6 +13,7 @@ export const PRODUCTS = [
     category: 'Polos',
     color: 'Burgundy',
     colorHex: '#54171D',
+    mrp: 1999,
     price: 1299,
     currency: '₹',
     backgroundGradient: {
@@ -43,6 +44,7 @@ export const PRODUCTS = [
     category: 'Knitwear',
     color: 'Forest Green',
     colorHex: '#16281F',
+    mrp: 2499,
     price: 1899,
     currency: '₹',
     backgroundGradient: {
@@ -77,4 +79,9 @@ export function getHeroProduct() {
 
 export function formatPrice(amount, currency = '₹') {
   return `${currency}${Number(amount).toLocaleString('en-IN')}`;
+}
+
+export function getDiscountPercent(mrp, price) {
+  if (!mrp || !price || Number(mrp) <= Number(price)) return 0;
+  return Math.round(((Number(mrp) - Number(price)) / Number(mrp)) * 100);
 }

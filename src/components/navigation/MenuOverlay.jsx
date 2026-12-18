@@ -2,14 +2,33 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
 import gsap from 'gsap';
-import { NAV_LINKS } from '../../data/products';
+import { formatPrice } from '../../data/products';
+import { useAuth } from '../../hooks/useAuth';
+import { useCategories } from '../../hooks/useCategories';
+import { useProducts } from '../../hooks/useProducts';
 import { prefersReducedMotion } from '../../utils/animations';
 import { IconButton } from '../common/IconButton';
 import styles from './MenuOverlay.module.css';
 
 export function MenuOverlay({ isOpen, onClose }) {
+  const { user } = useAuth();
+  const categories = useCategories();
+  const products = useProducts();
   const overlayRef = useRef(null);
   const linksRef = useRef([]);
+
+  const menuLinks = [
+    { label: 'New Collection', href: '/collection/new-collection' },
+    ...categories
+      .filter((c) => c.show_in_menu !== false)
+      .map((c) => ({ label: c.name, href: `/collection/${c.slug}` })),
+    { label: 'About', href: '/about' },
+    {
+      label: user ? 'My Account' : 'Sign In',
+      href: user ? '/account' : '/login',
+    },
+    ...(user ? [{ label: 'My Orders', href: '/account?tab=orders' }] : []),
+  ];
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -75,31 +94,64 @@ export function MenuOverlay({ isOpen, onClose }) {
         </IconButton>
       </div>
 
-      <nav className={styles.nav} aria-label="Main categories">
-        <ul className={styles.linkList}>
-          {NAV_LINKS.map((link, index) => (
-            <li
-              key={link.label}
-              ref={(el) => {
-                linksRef.current[index] = el;
-              }}
-              className={styles.linkItem}
-            >
+      <div className={styles.scrollArea}>
+        <nav className={styles.nav} aria-label="Main categories">
+          <ul className={styles.linkList}>
+            {menuLinks.map((link, index) => (
+              <li
+                key={link.label}
+                ref={(el) => {
+                  linksRef.current[index] = el;
+                }}
+                className={styles.linkItem}
+              >
+                <Link
+                  to={link.href}
+                  className={styles.link}
+                  onClick={onClose}
+                >
+                  <span className={styles.index}>0{index + 1}</span>
+                  <span>{link.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className={styles.featuredSection}>
+          <span className={styles.featuredEyebrow}>Featured Pieces</span>
+          <div className={styles.featuredGrid}>
+            {products.slice(0, 2).map((item) => (
               <Link
-                to={link.href}
-                className={styles.link}
+                key={item.id}
+                to={`/product/${item.id}`}
+                className={styles.featuredCard}
                 onClick={onClose}
               >
-                <span className={styles.index}>0{index + 1}</span>
-                <span>{link.label}</span>
+                <div className={styles.featuredImgWrap}>
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className={styles.featuredImg}
+                  />
+                </div>
+                <span className={styles.featuredName}>{item.name}</span>
+                <span className={styles.featuredPrice}>
+                  {formatPrice(item.price, item.currency)}
+                </span>
               </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+            ))}
+          </div>
+        </div>
+      </div>
 
       <div className={styles.footer}>
-        <p className={styles.tagline}>Autumn / Winter Campaign — Editorial Menswear</p>
+        <Link to="/shipping-returns" className={styles.footerLink} onClick={onClose}>
+          Shipping & Returns
+        </Link>
+        <Link to="/about" className={styles.footerLink} onClick={onClose}>
+          Contact & Store Info
+        </Link>
       </div>
     </div>
   );

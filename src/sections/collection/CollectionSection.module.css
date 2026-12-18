@@ -256,12 +256,31 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
   margin-top: 2px;
+}
+
+.priceGroup {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 
 .price {
   font-family: var(--font-sans);
   font-size: 0.9375rem;
+  font-weight: 700;
+  color: #141414;
+}
+
+.mrp {
+  font-size: 0.75rem;
+  color: #888888;
+}
+
+.offTag {
+  font-size: 0.6875rem;
   font-weight: 700;
   color: #b4532a;
 }

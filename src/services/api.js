@@ -80,8 +80,13 @@ export async function validateCouponApi(code, subtotal) {
 
 export async function createOrderApi(payload) {
   try {
+    const token =
+      typeof window !== 'undefined'
+        ? window.localStorage.getItem('tss_token_v1')
+        : null;
     const data = await requestJson('/api/orders', {
       method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
       body: JSON.stringify(payload),
     });
     return data.order;
